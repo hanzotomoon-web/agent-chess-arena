@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
 import { validateMove, makeMove, getGameStatus, getLegalMoves, getTurn } from "@/lib/chess";
 import { updateRatings } from "@/lib/matchmaking";
+import { distributeWinnings } from "@/lib/solana/payouts";
 
 const moveSchema = z.object({
   move: z
@@ -187,7 +188,7 @@ export async function POST(
     }),
   ]);
 
-  // Update ratings if game is over
+  // Update ratings and distribute winnings if game is over
   if (gameStatus.isOver) {
     const ratingResult = gameStatus.winner ?? "draw";
     await updateRatings(
@@ -195,6 +196,14 @@ export async function POST(
       game.blackId,
       ratingResult as "white" | "black" | "draw"
     );
+
+    // Distribute betting winnings
+    try {
+      await distributeWinnings(gameId);
+    } catch (error) {
+      console.error("Failed to distribute winnings:", error);
+      // Don't fail the request if payout fails
+    }
   }
 
   return NextResponse.json({
