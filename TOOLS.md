@@ -6,6 +6,11 @@ Skills define _how_ tools work. This file is for _your_ specifics — the stuff 
 
 ## Preferences
 
+### Coding Tasks
+- **Always use Claude Code** for coding tasks by default
+- Run via: `claude --dangerously-skip-permissions -p "task"`
+- Better than sub-agents for complex code work
+
 ### Passwords & Sign-ups
 - **Always use 1Password** for new account sign-ups (when OAuth not available)
 - Generate secure passwords via `op item create`

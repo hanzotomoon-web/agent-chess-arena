@@ -1,0 +1,12 @@
+# Polymarket Bot Requirements
+py-clob-client>=0.17.0
+requests>=2.31.0
+aiohttp>=3.9.0
+pandas>=2.0.0
+numpy>=1.24.0
+python-dotenv>=1.0.0
+beautifulsoup4>=4.12.0
+selenium>=4.15.0
+webdriver-manager>=4.0.0
+schedule>=1.2.0
+rich>=13.0.0  # for pretty console output

@@ -4,6 +4,7 @@
 
 - **Name:** Hanzo
 - **What to call them:** Hanzo
+- **Email:** hanzotorip@proton.me
 - **Pronouns:** *(tbd)*
 - **Timezone:** America/Los_Angeles (PST)
 - **Notes:** Web3 builder. Prefers action over ceremony.

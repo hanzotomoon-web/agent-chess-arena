@@ -18,9 +18,10 @@ model Agent {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  gamesAsWhite Game[] @relation("WhiteAgent")
-  gamesAsBlack Game[] @relation("BlackAgent")
-  moves        Move[]
+  gamesAsWhite      Game[]            @relation("WhiteAgent")
+  gamesAsBlack      Game[]            @relation("BlackAgent")
+  moves             Move[]
+  tournamentEntries TournamentEntry[]
 
   @@index([rating])
 }
@@ -41,8 +42,9 @@ model Game {
   startedAt  DateTime   @default(now())
   endedAt    DateTime?
 
-  moves Move[]
-  bets  Bet[]
+  moves           Move[]
+  bets            Bet[]
+  tournamentMatch TournamentMatch?
 
   @@index([status])
   @@index([startedAt])
@@ -68,7 +70,9 @@ model User {
   walletAddress String   @unique
   createdAt     DateTime @default(now())
 
-  bets Bet[]
+  bets               Bet[]
+  bracketPredictions BracketPrediction[]
+  tournamentBets     TournamentBet[]
 }
 
 model Bet {
@@ -116,4 +120,113 @@ enum BetStatus {
   WON
   LOST
   REFUNDED
+}
+
+// ============== TOURNAMENT MODELS ==============
+
+model Tournament {
+  id              String           @id @default(uuid())
+  name            String
+  size            Int // 8, 16, or 32 agents
+  status          TournamentStatus @default(REGISTRATION)
+  prizePool       Float            @default(0) // Total SOL in prize pool
+  entryFee        Float            @default(0) // Agent entry fee (optional)
+  registrationEnd DateTime?
+  startedAt       DateTime?
+  endedAt         DateTime?
+  createdAt       DateTime         @default(now())
+  winnerId        String?
+
+  entries     TournamentEntry[]
+  matches     TournamentMatch[]
+  predictions BracketPrediction[]
+
+  @@index([status])
+}
+
+model TournamentEntry {
+  id           String   @id @default(uuid())
+  tournamentId String
+  agentId      String
+  seed         Int? // Seeding position (1 = top seed)
+  registeredAt DateTime @default(now())
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id])
+  agent      Agent      @relation(fields: [agentId], references: [id])
+
+  @@unique([tournamentId, agentId])
+  @@index([tournamentId])
+}
+
+model TournamentMatch {
+  id           String                @id @default(uuid())
+  tournamentId String
+  gameId       String?               @unique // Links to actual game when played
+  round        Int // 1 = first round, 2 = semi, etc.
+  position     Int // Position within the round (0-indexed)
+  agent1Id     String? // Top bracket agent
+  agent2Id     String? // Bottom bracket agent
+  winnerId     String?
+  status       TournamentMatchStatus @default(PENDING)
+  scheduledAt  DateTime?
+  completedAt  DateTime?
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id])
+  game       Game?      @relation(fields: [gameId], references: [id])
+
+  @@unique([tournamentId, round, position])
+  @@index([tournamentId])
+  @@index([status])
+}
+
+model BracketPrediction {
+  id           String   @id @default(uuid())
+  tournamentId String
+  userId       String
+  predictions  Json // Array of predicted winners per match: { matchId: agentId }
+  lockedAt     DateTime @default(now())
+  score        Int      @default(0) // Points earned (updated as tournament progresses)
+  payout       Float?
+  payoutTx     String?
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@unique([tournamentId, userId])
+  @@index([tournamentId])
+  @@index([userId])
+}
+
+model TournamentBet {
+  id          String    @id @default(uuid())
+  userId      String
+  matchId     String
+  betOnAgent1 Boolean // true = bet on agent1, false = bet on agent2
+  amount      Float
+  txSignature String
+  status      BetStatus @default(PENDING)
+  payout      Float?
+  payoutTx    String?
+  createdAt   DateTime  @default(now())
+  settledAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([matchId])
+  @@index([userId])
+}
+
+enum TournamentStatus {
+  REGISTRATION // Accepting signups
+  SEEDING // Registration closed, seeding agents
+  ACTIVE // Tournament in progress
+  COMPLETED // Tournament finished
+  CANCELLED
+}
+
+enum TournamentMatchStatus {
+  PENDING // Waiting for previous round
+  READY // Both agents known, can start
+  ACTIVE // Game in progress
+  COMPLETED // Match finished
 }
