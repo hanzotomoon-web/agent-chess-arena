@@ -1,18 +1,20 @@
-// Create escrow transaction for betting
+// Escrow transaction creation endpoint
 import { NextRequest, NextResponse } from "next/server";
 import { PublicKey } from "@solana/web3.js";
 import {
   createBetTransaction,
   ESCROW_PUBLIC_KEY,
-  MAX_BET_SOL,
   MIN_BET_SOL,
+  MAX_BET_SOL,
 } from "@/lib/solana/betting";
 
+// POST - Create a bet transaction for user to sign
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { walletAddress, amount } = body;
 
+    // Validate inputs
     if (!walletAddress || !amount) {
       return NextResponse.json(
         { error: "Missing walletAddress or amount" },
@@ -28,7 +30,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate wallet
+    // Validate wallet address
     let userPublicKey: PublicKey;
     try {
       userPublicKey = new PublicKey(walletAddress);
@@ -39,10 +41,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create transaction
+    // Create the transaction
     const transaction = await createBetTransaction(userPublicKey, amount);
 
-    // Serialize for client
+    // Serialize for frontend
     const serialized = transaction
       .serialize({ requireAllSignatures: false })
       .toString("base64");

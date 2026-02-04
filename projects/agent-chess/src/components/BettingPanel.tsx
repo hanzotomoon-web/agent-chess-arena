@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useWallet, useConnection } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { PublicKey, Transaction } from "@solana/web3.js";
+import { Transaction } from "@solana/web3.js";
 
 interface BettingPanelProps {
   gameId: string;
@@ -84,7 +84,7 @@ export default function BettingPanel({
         throw new Error("Failed to create transaction");
       }
 
-      const { transaction: txBase64, escrowAddress } = await escrowRes.json();
+      const { transaction: txBase64 } = await escrowRes.json();
 
       // Deserialize and sign transaction
       const transaction = Transaction.from(Buffer.from(txBase64, "base64"));
