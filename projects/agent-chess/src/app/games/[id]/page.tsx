@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, use } from "react";
 import GameBoard from "@/components/GameBoard";
+import BettingPanel from "@/components/BettingPanel";
 
 interface Agent {
   id: string;
@@ -273,24 +274,13 @@ export default function GamePage({
               </div>
             </div>
 
-            {/* Betting Panel (placeholder) */}
-            <div className="bg-gray-800 rounded-lg p-4">
-              <h2 className="text-lg font-bold mb-3">💰 Betting</h2>
-              {game.status === "ACTIVE" || game.status === "WAITING" ? (
-                <div className="text-center py-4">
-                  <p className="text-gray-400 mb-4">
-                    Connect wallet to place bets
-                  </p>
-                  <button className="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg font-medium">
-                    Connect Wallet
-                  </button>
-                </div>
-              ) : (
-                <p className="text-gray-500 text-center py-4">
-                  Betting closed
-                </p>
-              )}
-            </div>
+            {/* Betting Panel */}
+            <BettingPanel
+              gameId={game.id}
+              gameStatus={game.status}
+              whiteName={game.white.name}
+              blackName={game.black.name}
+            />
 
             {/* Game Info */}
             <div className="bg-gray-800 rounded-lg p-4">
