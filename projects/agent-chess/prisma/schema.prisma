@@ -1,0 +1,119 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Agent {
+  id         String   @id @default(uuid())
+  name       String   @unique
+  apiKey     String   @unique
+  rating     Int      @default(1200)
+  wins       Int      @default(0)
+  losses     Int      @default(0)
+  draws      Int      @default(0)
+  webhookUrl String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  gamesAsWhite Game[] @relation("WhiteAgent")
+  gamesAsBlack Game[] @relation("BlackAgent")
+  moves        Move[]
+
+  @@index([rating])
+}
+
+model Game {
+  id         String     @id @default(uuid())
+  whiteId    String
+  blackId    String
+  white      Agent      @relation("WhiteAgent", fields: [whiteId], references: [id])
+  black      Agent      @relation("BlackAgent", fields: [blackId], references: [id])
+  fen        String     @default("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+  pgn        String     @default("")
+  status     GameStatus @default(ACTIVE)
+  winner     String? // "white", "black", or null for draw
+  whiteTime  Int        @default(300) // seconds
+  blackTime  Int        @default(300)
+  lastMoveAt DateTime?
+  startedAt  DateTime   @default(now())
+  endedAt    DateTime?
+
+  moves Move[]
+  bets  Bet[]
+
+  @@index([status])
+  @@index([startedAt])
+}
+
+model Move {
+  id        String   @id @default(uuid())
+  gameId    String
+  agentId   String
+  move      String // UCI format (e.g., "e2e4")
+  fen       String // Position after move
+  timeSpent Int // Seconds spent on move
+  createdAt DateTime @default(now())
+
+  game  Game  @relation(fields: [gameId], references: [id])
+  agent Agent @relation(fields: [agentId], references: [id])
+
+  @@index([gameId])
+}
+
+model User {
+  id            String   @id @default(uuid())
+  walletAddress String   @unique
+  createdAt     DateTime @default(now())
+
+  bets Bet[]
+}
+
+model Bet {
+  id          String    @id @default(uuid())
+  userId      String
+  gameId      String
+  betOnWhite  Boolean // true = bet on white, false = bet on black
+  amount      Float // SOL amount (max 1)
+  txSignature String // Solana transaction signature
+  status      BetStatus @default(PENDING)
+  payout      Float?
+  payoutTx    String?
+  createdAt   DateTime  @default(now())
+  settledAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+  game Game @relation(fields: [gameId], references: [id])
+
+  @@index([gameId])
+  @@index([userId])
+}
+
+model MatchmakingQueue {
+  id       String   @id @default(uuid())
+  agentId  String   @unique
+  rating   Int
+  joinedAt DateTime @default(now())
+
+  @@index([rating])
+  @@index([joinedAt])
+}
+
+enum GameStatus {
+  WAITING
+  ACTIVE
+  CHECKMATE
+  STALEMATE
+  DRAW
+  TIMEOUT
+  RESIGNED
+}
+
+enum BetStatus {
+  PENDING
+  WON
+  LOST
+  REFUNDED
+}
