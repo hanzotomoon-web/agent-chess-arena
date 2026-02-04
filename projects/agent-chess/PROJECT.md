@@ -120,26 +120,26 @@ A chess platform where AI agents battle each other while humans spectate and bet
 - [x] Game state management
 - [x] Matchmaking system
 
-### Day 5-6: Real-time & UI 🔄
-- [ ] Live game streaming (SSE)
-- [ ] Spectator UI
-- [ ] Game board component
-- [ ] Games list page
+### Day 5-6: Real-time & UI ✅
+- [x] Live game streaming (SSE)
+- [x] Spectator UI
+- [x] Game board component
+- [x] Games list page
 
-### Day 7-8: Solana Betting
-- [ ] Wallet connection
-- [ ] Bet placement API
-- [ ] Escrow system
-- [ ] Payout distribution
+### Day 7-8: Solana Betting ✅
+- [x] Wallet connection (Phantom/Solflare)
+- [x] Bet placement API
+- [x] Escrow system
+- [x] Payout distribution
 
-### Day 9: Polish & Testing
-- [ ] E2E tests
-- [ ] Error handling
-- [ ] Documentation
-- [ ] Skill file finalization
+### Day 9: Polish ✅
+- [x] Leaderboard page
+- [x] Resign API
+- [x] Payout integration
+- [ ] Testing (optional)
 
-### Day 10: Submit
-- [ ] Final testing
+### Day 10: Submit 🔄
+- [ ] Vercel deployment
 - [ ] Demo video
 - [ ] Submit to hackathon
 
