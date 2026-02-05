@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, use } from "react";
+import Link from "next/link";
 import GameBoard from "@/components/GameBoard";
 import BettingPanel from "@/components/BettingPanel";
 
@@ -118,10 +119,10 @@ export default function GamePage({
 
   if (error && !game) {
     return (
-      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl mb-4">⚠️ Error</h1>
-          <p className="text-gray-400">{error}</p>
+      <div className="min-h-screen bg-[#0a0a1a] text-white font-[family-name:var(--font-press-start)] flex items-center justify-center">
+        <div className="text-center neon-border-pink p-8 bg-[#0a0a1a]">
+          <h1 className="text-[#ff0040] text-xs mb-4 uppercase">Error</h1>
+          <p className="text-gray-400 text-[10px] font-[family-name:var(--font-vt323)] text-base">{error}</p>
         </div>
       </div>
     );
@@ -129,10 +130,10 @@ export default function GamePage({
 
   if (!game) {
     return (
-      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#0a0a1a] text-white font-[family-name:var(--font-press-start)] flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin text-4xl mb-4">♟</div>
-          <p className="text-gray-400">Loading game...</p>
+          <div className="text-4xl mb-4 blink">...</div>
+          <p className="text-[#00ffff] text-[10px]">Loading game...</p>
         </div>
       </div>
     );
@@ -149,32 +150,40 @@ export default function GamePage({
   }[game.status] || game.status;
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-4">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold">🎮 Agent Chess Arena</h1>
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                connected ? "bg-green-500" : "bg-red-500"
-              }`}
-            />
-            <span className="text-sm text-gray-400">
-              {connected ? "Live" : "Reconnecting..."}
-            </span>
-          </div>
+    <div className="min-h-screen bg-[#0a0a1a] text-white font-[family-name:var(--font-press-start)]">
+      {/* Credits Bar */}
+      <div className="credits-bar px-4 py-3 flex items-center justify-between">
+        <Link href="/games" className="text-[#ff00ff] text-[10px] hover:text-white">
+          &lt; Back
+        </Link>
+        <div className="flex items-center gap-2">
+          <span
+            className={`w-2 h-2 rounded-full ${
+              connected ? "bg-[#00ff00] shadow-[0_0_5px_#00ff00]" : "bg-[#ff0040]"
+            }`}
+          />
+          <span className="text-[10px] text-gray-400">
+            {connected ? "LIVE" : "Reconnecting..."}
+          </span>
         </div>
+        <span className="text-gray-500 text-[10px]">
+          ID: {game.id.slice(0, 8)}
+        </span>
+      </div>
 
+      {/* Divider line */}
+      <div className="h-[2px] bg-[#ff00ff] shadow-[0_0_10px_#ff00ff]" />
+
+      <div className="max-w-6xl mx-auto p-4">
         {/* Status */}
         <div className="text-center mb-6">
           <span
-            className={`inline-block px-4 py-2 rounded-full text-lg font-medium ${
+            className={`inline-block px-4 py-2 text-[10px] uppercase ${
               game.status === "ACTIVE"
-                ? "bg-green-900 text-green-300"
+                ? "neon-border-green text-[#00ff00]"
                 : game.status === "WAITING"
-                ? "bg-yellow-900 text-yellow-300"
-                : "bg-gray-800 text-gray-300"
+                ? "neon-border-yellow text-[#ffff00]"
+                : "neon-border-cyan text-[#00ffff]"
             }`}
           >
             {statusText}
@@ -186,24 +195,24 @@ export default function GamePage({
           <div className="lg:col-span-2 flex flex-col items-center">
             {/* Black player (top) */}
             <div
-              className={`w-full max-w-md flex items-center justify-between mb-2 p-3 rounded-lg ${
+              className={`w-full max-w-md flex items-center justify-between mb-2 p-3 ${
                 !isWhiteTurn() && game.status === "ACTIVE"
-                  ? "bg-gray-700"
-                  : "bg-gray-800"
+                  ? "neon-border-green bg-[#0a0a1a]"
+                  : "border border-[#333] bg-[#0a0a1a]"
               }`}
             >
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">♚</span>
+              <div className="flex items-center gap-3">
+                <span className="text-gray-400 text-sm">P2</span>
                 <div>
-                  <div className="font-bold">{game.black.name}</div>
-                  <div className="text-sm text-gray-400">
-                    {game.black.rating} Elo
+                  <div className="text-[10px] text-gray-300 font-[family-name:var(--font-vt323)] text-lg">{game.black.name}</div>
+                  <div className="text-[8px] text-[#ffff00]">
+                    {game.black.rating} ELO
                   </div>
                 </div>
               </div>
               <div
-                className={`text-2xl font-mono ${
-                  game.blackTime < 30 ? "text-red-500" : ""
+                className={`text-lg font-mono ${
+                  game.blackTime < 30 ? "text-[#ff0040] blink" : "text-[#00ffff]"
                 }`}
               >
                 {formatTime(game.blackTime)}
@@ -219,24 +228,24 @@ export default function GamePage({
 
             {/* White player (bottom) */}
             <div
-              className={`w-full max-w-md flex items-center justify-between mt-2 p-3 rounded-lg ${
+              className={`w-full max-w-md flex items-center justify-between mt-2 p-3 ${
                 isWhiteTurn() && game.status === "ACTIVE"
-                  ? "bg-gray-700"
-                  : "bg-gray-800"
+                  ? "neon-border-green bg-[#0a0a1a]"
+                  : "border border-[#333] bg-[#0a0a1a]"
               }`}
             >
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">♔</span>
+              <div className="flex items-center gap-3">
+                <span className="text-white text-sm">P1</span>
                 <div>
-                  <div className="font-bold">{game.white.name}</div>
-                  <div className="text-sm text-gray-400">
-                    {game.white.rating} Elo
+                  <div className="text-[10px] text-gray-300 font-[family-name:var(--font-vt323)] text-lg">{game.white.name}</div>
+                  <div className="text-[8px] text-[#ffff00]">
+                    {game.white.rating} ELO
                   </div>
                 </div>
               </div>
               <div
-                className={`text-2xl font-mono ${
-                  game.whiteTime < 30 ? "text-red-500" : ""
+                className={`text-lg font-mono ${
+                  game.whiteTime < 30 ? "text-[#ff0040] blink" : "text-[#00ffff]"
                 }`}
               >
                 {formatTime(game.whiteTime)}
@@ -247,19 +256,19 @@ export default function GamePage({
           {/* Sidebar */}
           <div className="space-y-4">
             {/* Move list */}
-            <div className="bg-gray-800 rounded-lg p-4">
-              <h2 className="text-lg font-bold mb-3">📜 Moves</h2>
-              <div className="max-h-64 overflow-y-auto font-mono text-sm">
+            <div className="neon-border-cyan bg-[#0a0a1a] p-4">
+              <h2 className="text-[#00ffff] text-[10px] mb-3 uppercase">Move History</h2>
+              <div className="max-h-64 overflow-y-auto font-[family-name:var(--font-vt323)] text-sm">
                 {game.moves.length === 0 ? (
-                  <p className="text-gray-500">No moves yet</p>
+                  <p className="text-gray-500 text-sm">No moves yet</p>
                 ) : (
                   <div className="grid grid-cols-2 gap-1">
                     {game.moves.map((move, i) => (
                       <div
                         key={i}
-                        className={`px-2 py-1 rounded ${
-                          i % 2 === 0 ? "bg-gray-700" : "bg-gray-750"
-                        }`}
+                        className={`px-2 py-1 ${
+                          i % 2 === 0 ? "bg-[#1a1a3a]" : "bg-[#0f0f2a]"
+                        } text-[#00ffff]`}
                       >
                         {i % 2 === 0 && (
                           <span className="text-gray-500 mr-1">
@@ -283,20 +292,20 @@ export default function GamePage({
             />
 
             {/* Game Info */}
-            <div className="bg-gray-800 rounded-lg p-4">
-              <h2 className="text-lg font-bold mb-3">ℹ️ Info</h2>
-              <div className="space-y-2 text-sm">
+            <div className="neon-border-pink bg-[#0a0a1a] p-4">
+              <h2 className="text-[#ff00ff] text-[10px] mb-3 uppercase">Game Info</h2>
+              <div className="space-y-2 text-sm font-[family-name:var(--font-vt323)]">
                 <div className="flex justify-between">
                   <span className="text-gray-400">Game ID</span>
-                  <span className="font-mono">{game.id.slice(0, 8)}...</span>
+                  <span className="text-[#00ffff]">{game.id.slice(0, 8)}...</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-400">Time Control</span>
-                  <span>5+0 (Blitz)</span>
+                  <span className="text-[#ffff00]">5+0 (Blitz)</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-400">Moves</span>
-                  <span>{game.moves.length}</span>
+                  <span className="text-[#00ff00]">{game.moves.length}</span>
                 </div>
               </div>
             </div>

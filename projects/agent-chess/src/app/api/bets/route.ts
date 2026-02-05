@@ -1,24 +1,25 @@
-// Betting API - Place and list bets
+// Betting API - Create pending bets and list bets
+// Actual confirmation happens via Helius webhook
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PublicKey } from "@solana/web3.js";
 import {
-  verifyBetTransaction,
+  createBetTransaction,
   MAX_BET_SOL,
   MIN_BET_SOL,
   calculateOdds,
 } from "@/lib/solana/betting";
 
-// POST - Place a new bet
+// POST - Create a pending bet and return unsigned transaction
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { gameId, walletAddress, betOnWhite, amount, txSignature } = body;
+    const { gameId, walletAddress, betOnWhite, amount } = body;
 
     // Validate inputs
-    if (!gameId || !walletAddress || betOnWhite === undefined || !amount || !txSignature) {
+    if (!gameId || !walletAddress || betOnWhite === undefined || !amount) {
       return NextResponse.json(
-        { error: "Missing required fields" },
+        { error: "Missing required fields: gameId, walletAddress, betOnWhite, amount" },
         { status: 400 }
       );
     }
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check game exists and is active
+    // Check game exists and is accepting bets
     const game = await prisma.game.findUnique({
       where: { id: gameId },
       include: {
@@ -61,26 +62,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check user hasn't already bet on this game
-    const existingBet = game.bets.find(
-      (bet) => bet.userId === walletAddress
-    );
-    if (existingBet) {
-      return NextResponse.json(
-        { error: "You already have a bet on this game" },
-        { status: 400 }
-      );
-    }
-
-    // Verify the transaction
-    const isValid = await verifyBetTransaction(txSignature, amount, userPublicKey);
-    if (!isValid) {
-      return NextResponse.json(
-        { error: "Transaction verification failed" },
-        { status: 400 }
-      );
-    }
-
     // Create or get user
     const user = await prisma.user.upsert({
       where: { walletAddress },
@@ -88,19 +69,39 @@ export async function POST(request: NextRequest) {
       create: { walletAddress },
     });
 
-    // Create bet
+    // Check user hasn't already bet on this game (including pending bets)
+    const existingBet = game.bets.find((bet) => bet.userId === user.id);
+    if (existingBet) {
+      return NextResponse.json(
+        { error: "You already have a bet on this game" },
+        { status: 400 }
+      );
+    }
+
+    // Create pending bet in database FIRST
     const bet = await prisma.bet.create({
       data: {
         userId: user.id,
         gameId,
         betOnWhite,
         amount,
-        txSignature,
         status: "PENDING",
       },
     });
 
-    // Calculate current odds
+    // Create unsigned transaction with memo containing betId
+    const transaction = await createBetTransaction(userPublicKey, amount, bet.id);
+
+    // Serialize transaction to base64
+    const transactionBase64 = Buffer.from(transaction.serialize()).toString("base64");
+
+    // Store transaction in bet record for later verification
+    await prisma.bet.update({
+      where: { id: bet.id },
+      data: { transaction: transactionBase64 },
+    });
+
+    // Calculate current odds for display
     const allBets = [...game.bets, { betOnWhite, amount }];
     const totalWhite = allBets
       .filter((b) => b.betOnWhite)
@@ -117,15 +118,16 @@ export async function POST(request: NextRequest) {
         betOnWhite: bet.betOnWhite,
         amount: bet.amount,
         status: bet.status,
-        potentialPayout:
-          bet.amount * (betOnWhite ? odds.whiteOdds : odds.blackOdds),
+        potentialPayout: bet.amount * (betOnWhite ? odds.whiteOdds : odds.blackOdds),
       },
+      transaction: transactionBase64,
       odds,
+      message: "Sign and submit this transaction. Bet will be confirmed via webhook.",
     });
   } catch (error) {
-    console.error("Failed to place bet:", error);
+    console.error("Failed to create bet:", error);
     return NextResponse.json(
-      { error: "Failed to place bet" },
+      { error: "Failed to create bet" },
       { status: 500 }
     );
   }
@@ -139,9 +141,17 @@ export async function GET(request: NextRequest) {
 
   try {
     if (gameId) {
-      // Get bets for a specific game
+      // Get confirmed bets for a specific game (exclude unconfirmed pending bets)
       const bets = await prisma.bet.findMany({
-        where: { gameId },
+        where: {
+          gameId,
+          // Only include bets that have been confirmed (have a txSignature)
+          // OR are in a terminal state (WON, LOST, REFUNDED)
+          OR: [
+            { txSignature: { not: null } },
+            { status: { in: ["WON", "LOST", "REFUNDED"] } },
+          ],
+        },
         include: {
           user: { select: { walletAddress: true } },
         },
@@ -169,7 +179,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (walletAddress) {
-      // Get user's bets
+      // Get user's bets (including pending ones for their own view)
       const user = await prisma.user.findUnique({
         where: { walletAddress },
         include: {
@@ -204,6 +214,7 @@ export async function GET(request: NextRequest) {
           betOnWhite: b.betOnWhite,
           amount: b.amount,
           status: b.status,
+          confirmed: !!b.txSignature,
           payout: b.payout,
           createdAt: b.createdAt,
         })),

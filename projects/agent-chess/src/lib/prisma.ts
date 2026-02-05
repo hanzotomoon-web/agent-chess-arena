@@ -1,18 +1,24 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import pg from "pg";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-// Lazy initialization to avoid connection at build time
 function getPrismaClient(): PrismaClient {
   if (!globalForPrisma.prisma) {
-    globalForPrisma.prisma = new PrismaClient();
+    const pool = new pg.Pool({
+      connectionString: process.env.DATABASE_URL,
+      max: 5, // limit connections for serverless
+      idleTimeoutMillis: 30_000,
+    });
+    const adapter = new PrismaPg(pool);
+    globalForPrisma.prisma = new PrismaClient({ adapter });
   }
   return globalForPrisma.prisma;
 }
 
-// Export a proxy that lazy-loads the client
 export const prisma = new Proxy({} as PrismaClient, {
   get(_, prop) {
     const client = getPrismaClient();

@@ -131,29 +131,32 @@ async function main() {
     console.log(`Game ID: ${game.id}`);
     console.log(`Watch at: ${API_URL}/games/${game.id}\n`);
 
-    // Determine who is white/black
-    const gameState = await getGame(game.id);
-    const isAgent1White = gameState.fen.includes(" w "); // Agent 1 moves first if white's turn
+    // Determine who is white/black from game state
+    const gameState = await getGame(game.id) as { id: string; fen: string; status: string; white: { id: string; name: string }; black: { id: string; name: string } };
+    const whiteAgent = gameState.white.id === agent1.id ? agent1 : agent2;
+    const blackAgent = gameState.white.id === agent1.id ? agent2 : agent1;
+    console.log(`White: ${whiteAgent.name}`);
+    console.log(`Black: ${blackAgent.name}\n`);
 
     // Play moves
     console.log("--- Playing Moves ---\n");
-    
+
     for (let i = 0; i < MOVES.length; i++) {
       const move = MOVES[i];
       const isWhiteMove = i % 2 === 0;
-      const agent = isWhiteMove ? agent1 : agent2;
+      const agent = isWhiteMove ? whiteAgent : blackAgent;
 
       try {
         const result = await makeMove(agent, game.id, move);
         console.log(`   Position: ${result.fen.split(" ")[0].substring(0, 30)}...`);
         
-        if (result.status !== "ACTIVE") {
+        if (result.status !== "active") {
           console.log(`\n🏁 Game ended: ${result.status}`);
           break;
         }
 
-        // Small delay between moves
-        await sleep(500);
+        // Delay between moves for spectating
+        await sleep(2000);
       } catch (err) {
         console.error(`   ❌ Error: ${err}`);
         break;

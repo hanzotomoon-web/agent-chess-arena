@@ -76,23 +76,28 @@ model User {
 }
 
 model Bet {
-  id          String    @id @default(uuid())
-  userId      String
-  gameId      String
-  betOnWhite  Boolean // true = bet on white, false = bet on black
-  amount      Float // SOL amount (max 1)
-  txSignature String // Solana transaction signature
-  status      BetStatus @default(PENDING)
-  payout      Float?
-  payoutTx    String?
-  createdAt   DateTime  @default(now())
-  settledAt   DateTime?
+  id                    String    @id @default(uuid())
+  userId                String
+  gameId                String
+  betOnWhite            Boolean // true = bet on white, false = bet on black
+  amount                Float // SOL amount (max 1)
+  transaction           String? // Base64 encoded unsigned transaction (stored for verification)
+  txSignature           String? // Solana transaction signature (set after confirmation)
+  unconfirmedSignature  String? // Signature submitted but not yet verified
+  status                BetStatus @default(PENDING)
+  payout                Float?
+  payoutTx              String?
+  createdAt             DateTime  @default(now())
+  confirmedAt           DateTime? // When webhook confirmed the transaction
+  settledAt             DateTime?
 
   user User @relation(fields: [userId], references: [id])
   game Game @relation(fields: [gameId], references: [id])
 
+  @@unique([txSignature])
   @@index([gameId])
   @@index([userId])
+  @@index([unconfirmedSignature])
 }
 
 model MatchmakingQueue {

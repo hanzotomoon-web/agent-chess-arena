@@ -1,14 +1,17 @@
-// Solana Betting - Simplified escrow for hackathon
-// In production, this would be a proper Anchor program
+// Solana Betting - Secure escrow with Helius webhook verification
+// Uses memo instruction to link on-chain transactions to database records
 
 import {
   Connection,
   PublicKey,
   Transaction,
+  VersionedTransaction,
+  TransactionMessage,
   SystemProgram,
   LAMPORTS_PER_SOL,
   Keypair,
 } from "@solana/web3.js";
+import { createMemoInstruction } from "@solana/spl-memo";
 
 // Platform constants
 export const PLATFORM_FEE_PERCENT = 5; // 5% platform fee
@@ -32,8 +35,44 @@ export function getConnection(): Connection {
   return new Connection(rpc, "confirmed");
 }
 
-// Create bet transaction (user -> escrow)
+// Create bet transaction with memo (user -> escrow)
+// The memo contains the betId for webhook verification
 export async function createBetTransaction(
+  userPublicKey: PublicKey,
+  amountSol: number,
+  betId: string
+): Promise<VersionedTransaction> {
+  if (amountSol < MIN_BET_SOL || amountSol > MAX_BET_SOL) {
+    throw new Error(`Bet must be between ${MIN_BET_SOL} and ${MAX_BET_SOL} SOL`);
+  }
+
+  const connection = getConnection();
+  const lamports = Math.floor(amountSol * LAMPORTS_PER_SOL);
+
+  // Create transfer instruction
+  const transferIx = SystemProgram.transfer({
+    fromPubkey: userPublicKey,
+    toPubkey: ESCROW_PUBLIC_KEY,
+    lamports,
+  });
+
+  // Create memo instruction with betId for webhook verification
+  const memoIx = createMemoInstruction(`bet:${betId}`, [userPublicKey]);
+
+  const { blockhash } = await connection.getLatestBlockhash();
+
+  // Build versioned transaction
+  const message = new TransactionMessage({
+    payerKey: userPublicKey,
+    recentBlockhash: blockhash,
+    instructions: [transferIx, memoIx],
+  }).compileToV0Message();
+
+  return new VersionedTransaction(message);
+}
+
+// Legacy transaction creator (for backwards compatibility)
+export async function createBetTransactionLegacy(
   userPublicKey: PublicKey,
   amountSol: number
 ): Promise<Transaction> {
@@ -105,9 +144,9 @@ export function calculateOdds(
   const poolAfterFee = total * (1 - PLATFORM_FEE_PERCENT / 100);
 
   const whiteOdds =
-    totalWhiteBets > 0 ? poolAfterFee / totalWhiteBets : Infinity;
+    totalWhiteBets > 0 ? poolAfterFee / totalWhiteBets : 0;
   const blackOdds =
-    totalBlackBets > 0 ? poolAfterFee / totalBlackBets : Infinity;
+    totalBlackBets > 0 ? poolAfterFee / totalBlackBets : 0;
 
   return {
     whiteOdds: Math.round(whiteOdds * 100) / 100,

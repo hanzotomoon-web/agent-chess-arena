@@ -116,7 +116,7 @@ export default function GameBoard({
       <div className="flex">
         {/* Rank labels (left) */}
         <div
-          className="flex flex-col justify-around pr-1 text-xs text-gray-500"
+          className="flex flex-col justify-around pr-1 text-[10px] text-[#00ffff] font-[family-name:var(--font-vt323)]"
           style={{ height: size }}
         >
           {ranks.map((rank) => (
@@ -126,7 +126,7 @@ export default function GameBoard({
 
         {/* Board */}
         <div
-          className="relative border-2 border-gray-800 rounded"
+          className="relative border-2 border-[#ff00ff] shadow-[0_0_10px_#ff00ff,inset_0_0_5px_#ff00ff]"
           style={{ width: size, height: size }}
         >
           {squares.map(({ key, row, col, isLight, piece, isHighlighted }) => (
@@ -134,12 +134,10 @@ export default function GameBoard({
               key={key}
               className={`absolute flex items-center justify-center transition-colors ${
                 isHighlighted
-                  ? isLight
-                    ? "bg-yellow-200"
-                    : "bg-yellow-600"
+                  ? "bg-[#ffff00]/40 shadow-[inset_0_0_10px_#ffff00]"
                   : isLight
-                  ? "bg-amber-100"
-                  : "bg-amber-700"
+                  ? "bg-[#2a2a4a]"
+                  : "bg-[#1a1a3a]"
               }`}
               style={{
                 width: squareSize,
@@ -152,8 +150,8 @@ export default function GameBoard({
                 <span
                   className={`select-none ${
                     piece === piece.toUpperCase()
-                      ? "text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]"
-                      : "text-gray-900 drop-shadow-[0_1px_1px_rgba(255,255,255,0.5)]"
+                      ? "text-white drop-shadow-[0_0_3px_#ffffff]"
+                      : "text-[#00ffff] drop-shadow-[0_0_3px_#00ffff]"
                   }`}
                   style={{
                     fontSize: squareSize * 0.75,
@@ -170,7 +168,7 @@ export default function GameBoard({
 
       {/* File labels (bottom) */}
       <div
-        className="flex justify-around pl-4 pt-1 text-xs text-gray-500"
+        className="flex justify-around pl-4 pt-1 text-[10px] text-[#00ffff] font-[family-name:var(--font-vt323)]"
         style={{ width: size + 16 }}
       >
         {files.map((file) => (

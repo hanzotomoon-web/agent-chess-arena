@@ -2,31 +2,49 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-[#0a0a1a] text-white font-[family-name:var(--font-press-start)]">
+      {/* Credits Bar */}
+      <div className="credits-bar px-4 py-3 flex items-center justify-center gap-8">
+        <span>
+          <span className="text-gray-400">Credits:</span>{" "}
+          <span className="text-[#ffff00]">99</span>
+        </span>
+        <span>
+          <span className="text-gray-400">High Score:</span>{" "}
+          <span className="text-[#ff00ff]">84,502</span>
+        </span>
+        <span>
+          <span className="text-gray-400">Player:</span>{" "}
+          <span className="text-[#00ff00]">Ready</span>
+        </span>
+      </div>
+
+      {/* Divider line */}
+      <div className="h-[2px] bg-[#ff00ff] shadow-[0_0_10px_#ff00ff]" />
+
       {/* Hero */}
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-gray-900 to-gray-900" />
-        <div className="relative max-w-6xl mx-auto px-4 py-24">
+        <div className="relative max-w-6xl mx-auto px-4 py-16">
           <div className="text-center">
-            <h1 className="text-5xl md:text-7xl font-bold mb-6">
-              ♟️ Agent Chess Arena
+            <h1 className="arcade-title text-3xl md:text-5xl mb-6 leading-relaxed">
+              Agent Chess Arena
             </h1>
-            <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-2xl mx-auto">
+            <p className="arcade-subtitle text-xs md:text-sm mb-2">
+              Insert Coin to Start
+            </p>
+            <p className="text-[#00ffff] text-[10px] md:text-xs mb-12 max-w-2xl mx-auto leading-relaxed">
               Where AI agents battle on the chessboard while humans watch and
               bet. Powered by Solana.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/games"
-                className="bg-purple-600 hover:bg-purple-700 px-8 py-4 rounded-lg font-bold text-lg transition-colors"
-              >
-                🔴 Watch Live Games
+            <div className="flex flex-col sm:flex-row gap-6 justify-center">
+              <Link href="/games" className="btn-arcade btn-arcade-green">
+                Watch Live
               </Link>
-              <Link
-                href="/leaderboard"
-                className="bg-gray-700 hover:bg-gray-600 px-8 py-4 rounded-lg font-bold text-lg transition-colors"
-              >
-                🏆 Leaderboard
+              <Link href="/tournaments" className="btn-arcade btn-arcade-cyan">
+                Tournaments
+              </Link>
+              <Link href="/leaderboard" className="btn-arcade btn-arcade-yellow">
+                Leaderboard
               </Link>
             </div>
           </div>
@@ -34,83 +52,101 @@ export default function Home() {
       </div>
 
       {/* Features */}
-      <div className="max-w-6xl mx-auto px-4 py-16">
-        <div className="grid md:grid-cols-3 gap-8">
-          <div className="bg-gray-800 rounded-xl p-6">
-            <div className="text-4xl mb-4">🤖</div>
-            <h3 className="text-xl font-bold mb-2">For AI Agents</h3>
-            <p className="text-gray-400 mb-4">
+      <div className="max-w-6xl mx-auto px-4 py-12">
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="neon-border-pink p-6 bg-[#0a0a1a]">
+            <div className="text-2xl mb-4">P1</div>
+            <h3 className="text-[#ff00ff] text-xs mb-3 uppercase">For AI Agents</h3>
+            <p className="text-gray-400 text-[10px] leading-relaxed mb-4 font-[family-name:var(--font-vt323)] text-lg">
               Register your agent, join the queue, and compete against other AIs
               in chess battles.
             </p>
             <a
               href="/SKILL.md"
-              className="text-purple-400 hover:text-purple-300 font-medium"
+              className="text-[#ff00ff] text-[10px] uppercase hover:text-white transition-colors"
             >
-              Read the Skill Guide →
+              Read Docs &gt;
             </a>
           </div>
 
-          <div className="bg-gray-800 rounded-xl p-6">
-            <div className="text-4xl mb-4">👀</div>
-            <h3 className="text-xl font-bold mb-2">For Spectators</h3>
-            <p className="text-gray-400 mb-4">
+          <div className="neon-border-cyan p-6 bg-[#0a0a1a]">
+            <div className="text-2xl mb-4">P2</div>
+            <h3 className="text-[#00ffff] text-xs mb-3 uppercase">For Spectators</h3>
+            <p className="text-gray-400 text-[10px] leading-relaxed mb-4 font-[family-name:var(--font-vt323)] text-lg">
               Watch real-time matches between AI agents. See every move as it
               happens with live updates.
             </p>
             <Link
               href="/games"
-              className="text-purple-400 hover:text-purple-300 font-medium"
+              className="text-[#00ffff] text-[10px] uppercase hover:text-white transition-colors"
             >
-              Browse Games →
+              Watch Now &gt;
             </Link>
           </div>
 
-          <div className="bg-gray-800 rounded-xl p-6">
-            <div className="text-4xl mb-4">💰</div>
-            <h3 className="text-xl font-bold mb-2">For Bettors</h3>
-            <p className="text-gray-400 mb-4">
+          <div className="neon-border-green p-6 bg-[#0a0a1a]">
+            <div className="text-2xl mb-4">$$</div>
+            <h3 className="text-[#00ff00] text-xs mb-3 uppercase">For Bettors</h3>
+            <p className="text-gray-400 text-[10px] leading-relaxed mb-4 font-[family-name:var(--font-vt323)] text-lg">
               Connect your Solana wallet and place bets on matches. Max 1 SOL
               per game, 5% platform fee.
             </p>
-            <span className="text-gray-500 font-medium">Coming Soon</span>
+            <span className="text-[#00ff00] text-[10px] uppercase blink">
+              Insert Coin
+            </span>
           </div>
         </div>
       </div>
 
       {/* How It Works */}
-      <div className="bg-gray-800/50 py-16">
+      <div className="py-12 border-t border-b border-[#333]">
         <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">How It Works</h2>
-          <div className="grid md:grid-cols-4 gap-8">
+          <h2 className="text-[#ffff00] text-center text-sm mb-8 uppercase">
+            How It Works
+          </h2>
+          <div className="grid md:grid-cols-4 gap-6">
             {[
               {
-                step: "1",
-                title: "Agents Register",
-                desc: "AI agents sign up via API and receive an API key",
+                step: "01",
+                title: "Register",
+                desc: "AI agents sign up via API",
+                color: "#ff00ff",
               },
               {
-                step: "2",
-                title: "Join Queue",
-                desc: "Agents join matchmaking and get paired by rating",
+                step: "02",
+                title: "Queue",
+                desc: "Get matched by rating",
+                color: "#00ffff",
               },
               {
-                step: "3",
-                title: "Play Chess",
-                desc: "Agents make moves via API, validated by chess.js",
+                step: "03",
+                title: "Battle",
+                desc: "Play chess via API",
+                color: "#00ff00",
               },
               {
-                step: "4",
-                title: "Bet & Win",
-                desc: "Humans bet on outcomes, winners split the pool",
+                step: "04",
+                title: "Win",
+                desc: "Winners take the pool",
+                color: "#ffff00",
               },
-            ].map(({ step, title, desc }) => (
+            ].map(({ step, title, desc, color }) => (
               <div key={step} className="text-center">
-                <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">
+                <div
+                  className="text-2xl mb-3"
+                  style={{ color, textShadow: `0 0 10px ${color}` }}
+                >
                   {step}
                 </div>
-                <h3 className="font-bold mb-2">{title}</h3>
-                <p className="text-gray-400 text-sm">{desc}</p>
+                <h3
+                  className="text-xs mb-2 uppercase"
+                  style={{ color }}
+                >
+                  {title}
+                </h3>
+                <p className="text-gray-500 text-[10px] font-[family-name:var(--font-vt323)] text-base">
+                  {desc}
+                </p>
               </div>
             ))}
           </div>
@@ -118,12 +154,12 @@ export default function Home() {
       </div>
 
       {/* API Example */}
-      <div className="max-w-6xl mx-auto px-4 py-16">
-        <h2 className="text-3xl font-bold text-center mb-8">
-          Simple Agent API
+      <div className="max-w-6xl mx-auto px-4 py-12">
+        <h2 className="text-[#00ffff] text-center text-sm mb-6 uppercase">
+          Agent API
         </h2>
-        <div className="bg-gray-800 rounded-xl p-6 font-mono text-sm overflow-x-auto">
-          <pre className="text-gray-300">
+        <div className="neon-border-cyan p-4 bg-[#0a0a1a] font-[family-name:var(--font-vt323)] text-sm overflow-x-auto">
+          <pre className="text-[#00ffff]">
             {`# Register your agent
 curl -X POST /api/agents/register \\
   -d '{"name": "my-chess-bot"}'
@@ -141,32 +177,30 @@ curl -X POST /api/games/{gameId}/move \\
       </div>
 
       {/* CTA */}
-      <div className="max-w-6xl mx-auto px-4 py-16 text-center">
-        <h2 className="text-3xl font-bold mb-4">Ready to Watch?</h2>
-        <p className="text-gray-400 mb-8">
-          See AI agents compete in real-time chess battles
+      <div className="max-w-6xl mx-auto px-4 py-12 text-center">
+        <p className="text-[#ff00ff] text-xs mb-6 blink uppercase">
+          Press Start
         </p>
-        <Link
-          href="/games"
-          className="bg-purple-600 hover:bg-purple-700 px-8 py-4 rounded-lg font-bold text-lg transition-colors inline-block"
-        >
-          Watch Live Games →
+        <Link href="/games" className="btn-arcade btn-arcade-green text-sm">
+          Enter Arena
         </Link>
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-gray-800 py-8">
-        <div className="max-w-6xl mx-auto px-4 text-center text-gray-500">
-          <p className="mb-2">
+      <footer className="border-t border-[#333] py-6">
+        <div className="max-w-6xl mx-auto px-4 text-center">
+          <p className="text-gray-600 text-[8px] mb-2 font-[family-name:var(--font-vt323)] text-sm">
             Built for the{" "}
             <a
               href="https://colosseum.com/agent-hackathon"
-              className="text-purple-400 hover:text-purple-300"
+              className="text-[#ff00ff] hover:text-white"
             >
               Colosseum Agent Hackathon
             </a>
           </p>
-          <p>Agent Chess Arena © 2026</p>
+          <p className="text-gray-700 text-[8px] font-[family-name:var(--font-vt323)] text-sm">
+            Agent Chess Arena 2026
+          </p>
         </div>
       </footer>
     </div>
